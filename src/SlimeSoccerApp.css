@@ -1,0 +1,207 @@
+.slime-page {
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 1.25rem 0.75rem 2rem;
+  background: #000000;
+}
+
+.slime-column {
+  width: min(1100px, 100%);
+}
+
+.slime-canvas-wrap {
+  width: 100%;
+  background: #000000;
+  position: relative;
+}
+
+.slime-topbar {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0 1rem;
+  pointer-events: auto;
+}
+
+.slime-topbar button {
+  min-width: 140px;
+  padding: 0.8rem 1rem;
+  border: none;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.slime-topbar button.active {
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 3px #ffeb3b;
+}
+
+.slime-topbar button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.9);
+  box-shadow: none;
+}
+
+.slime-gameplay-bar {
+  position: absolute;
+  top: 124px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0 0.75rem;
+  pointer-events: auto;
+}
+
+.slime-gameplay-bar button {
+  min-width: 118px;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.slime-gameplay-bar button.active {
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 3px #ffeb3b;
+}
+
+.slime-gameplay-bar button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.9);
+  box-shadow: none;
+}
+
+.slime-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 920 / 506;
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.slime-canvas:focus {
+  outline: 2px solid #ffeb3b;
+  outline-offset: 2px;
+}
+
+.slime-mode {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.slime-mode button {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.slime-mode button.active {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+  box-shadow: 0 0 0 3px #ffeb3b;
+}
+
+.slime-restart {
+  padding: 0.35rem 0.85rem;
+  border-radius: 6px;
+  border: 2px solid #1d4ed8;
+  background: #2563eb;
+  color: #0a0a0a;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.slime-restart:hover:not(:disabled) {
+  background: #3b82f6;
+  border-color: #2563eb;
+  color: #0a0a0a;
+}
+
+.slime-restart:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.85);
+  border-color: #64748b;
+  background: #475569;
+  color: rgba(10, 10, 10, 0.55);
+}
+
+.slime-footer {
+  width: 100%;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.slime-footer p {
+  margin: 0;
+}
+
+.slime-footer .slime-credits-line {
+  text-align: left;
+}
+
+.slime-footer .slime-history-heading {
+  margin-top: 1.15rem;
+  text-align: left;
+}
+
+.slime-history-heading + .slime-history {
+  margin-top: 0.35rem;
+}
+
+.slime-history {
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.slime-history + .slime-history {
+  margin-top: 0.45rem;
+}
+
+.slime-footer .slime-instructions-heading {
+  margin-top: 1.15rem;
+  text-align: left;
+}
+
+.slime-instructions-heading + .slime-instructions {
+  margin-top: 0.35rem;
+}
+
+.slime-instructions {
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.slime-instructions + .slime-instructions {
+  margin-top: 0.45rem;
+}
