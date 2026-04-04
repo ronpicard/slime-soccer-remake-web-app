@@ -13,36 +13,8 @@ Open the URL Vite prints (usually `http://localhost:5173`). Other scripts:
 
 - `npm run build` — production build to `dist/`
 - `npm run preview` — serve the production build locally
-- `npm run deploy` — build, verify `dist/`, then publish `dist/` to the **`gh-pages`** branch (via [`gh-pages`](https://www.npmjs.com/package/gh-pages); needs a writable `origin` remote, e.g. in CI with `GITHUB_TOKEN`)
 
-## Deploy to GitHub Pages
-
-The workflow [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) runs **`npm run deploy`**, which pushes the production **`dist/`** tree to a **`gh-pages`** branch. Your site URL is still  
-`https://<your-username>.github.io/<repository-name>/`.
-
-### One-time GitHub settings
-
-1. Open **Settings → Pages** for the repository.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose branch **`gh-pages`**, folder **`/ (root)`**, and save.  
-   **Do not** serve **`main`** with folder **`/`** — that only publishes raw source (and causes **`main.jsx` 404** / a blank page).
-
-### Automatic deploys
-
-Push to **`main`** (or run **Actions → Deploy to GitHub Pages → Run workflow**). The job checks out the repo, runs **`npm ci`**, then **`npm run deploy`** (build → verify → `gh-pages` push).
-
-**If your default branch is `master`**, change `branches: [main]` to `branches: [master]` in the workflow file.
-
-**Build output:** [`vite.config.js`](vite.config.js) uses **`base: './'`** for production builds so `./assets/*` resolves correctly under `/your-repo/`. `deploy` also passes **`--nojekyll`** so the published site skips Jekyll processing.
-
-**Test locally (no push):** `npm run build && npm run preview`. To push `gh-pages` from your machine, configure git credentials for `origin`, then run **`npm run deploy`**.
-
-### Still blank?
-
-| Symptom | What it means |
-|--------|----------------|
-| Console **404 for `main.jsx`** | Pages is serving **`main`** at **`/`**, not **`gh-pages`**. Point Pages at **`gh-pages` / (root)** (see above). |
-| **404 for `./assets/...`** | Hard-refresh; confirm the latest workflow run succeeded and **`gh-pages`** contains `index.html` and an `assets/` folder (check the branch on GitHub). |
+Production builds use a **relative** asset base (`./assets/...` in [`vite.config.js`](vite.config.js)) so `dist/` is easy to host under any subpath. The **`gh-pages`** branch and GitHub Pages deploy workflow have been removed from this repo.
 
 ## How to play
 
