@@ -13,27 +13,36 @@ Open the URL Vite prints (usually `http://localhost:5173`). Other scripts:
 
 - `npm run build` — production build to `dist/`
 - `npm run preview` — serve the production build locally
+- `npm run deploy` — build, verify `dist/`, then publish `dist/` to the **`gh-pages`** branch (via [`gh-pages`](https://www.npmjs.com/package/gh-pages); needs a writable `origin` remote, e.g. in CI with `GITHUB_TOKEN`)
 
 ## Deploy to GitHub Pages
 
-This repo includes a workflow that builds with the correct asset path for a **project site** at  
+The workflow [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) runs **`npm run deploy`**, which pushes the production **`dist/`** tree to a **`gh-pages`** branch. Your site URL is still  
 `https://<your-username>.github.io/<repository-name>/`.
 
-1. Push the project to GitHub (if it is not already there).
-2. In the repository on GitHub, open **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions** (not “Deploy from a branch”).
-4. Push to the **`main`** branch (or run the workflow manually via **Actions → Deploy to GitHub Pages → Run workflow**).  
-   The workflow file is [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml).
+### One-time GitHub settings
 
-After the first successful run, the live URL appears in the workflow run summary and under **Settings → Pages**.
+1. Open **Settings → Pages** for the repository.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Choose branch **`gh-pages`**, folder **`/ (root)`**, and save.  
+   **Do not** serve **`main`** with folder **`/`** — that only publishes raw source (and causes **`main.jsx` 404** / a blank page).
 
-**Why the page was blank (fixed):** Production builds use a **relative asset base** (`./assets/...` in [`vite.config.js`](vite.config.js)) so scripts and CSS load correctly under `https://<user>.github.io/<repo>/`. A fixed `/<repo>/` base breaks as soon as the GitHub repository name does not match that string exactly. [`public/.nojekyll`](public/.nojekyll) is copied into `dist/` so GitHub does not run Jekyll on the upload (harmless for Actions deploys, useful if you ever switch sources).
+### Automatic deploys
 
-**If your default branch is `master`**, edit the workflow and change `branches: [main]` to `branches: [master]`.
+Push to **`main`** (or run **Actions → Deploy to GitHub Pages → Run workflow**). The job checks out the repo, runs **`npm ci`**, then **`npm run deploy`** (build → verify → `gh-pages` push).
 
-**Test the production build locally:** `npm run build && npm run preview` (same relative URLs as on Pages).
+**If your default branch is `master`**, change `branches: [main]` to `branches: [master]` in the workflow file.
 
-**Troubleshooting:** Open the site with a **trailing slash** (`…/repo/`) if the first load looks wrong. In DevTools → Network, confirm `index-*.js` and `index-*.css` return **200** (not 404 at `/assets/...` on the wrong host path).
+**Build output:** [`vite.config.js`](vite.config.js) uses **`base: './'`** for production builds so `./assets/*` resolves correctly under `/your-repo/`. `deploy` also passes **`--nojekyll`** so the published site skips Jekyll processing.
+
+**Test locally (no push):** `npm run build && npm run preview`. To push `gh-pages` from your machine, configure git credentials for `origin`, then run **`npm run deploy`**.
+
+### Still blank?
+
+| Symptom | What it means |
+|--------|----------------|
+| Console **404 for `main.jsx`** | Pages is serving **`main`** at **`/`**, not **`gh-pages`**. Point Pages at **`gh-pages` / (root)** (see above). |
+| **404 for `./assets/...`** | Hard-refresh; confirm the latest workflow run succeeded and **`gh-pages`** contains `index.html` and an `assets/` folder (check the branch on GitHub). |
 
 ## How to play
 
