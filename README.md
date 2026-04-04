@@ -14,6 +14,31 @@ Open the URL Vite prints (usually `http://localhost:5173`). Other scripts:
 - `npm run build` — production build to `dist/`
 - `npm run preview` — serve the production build locally
 
+## Deploy to GitHub Pages
+
+This repo includes a workflow that builds with the correct asset path for a **project site** at  
+`https://<your-username>.github.io/<repository-name>/`.
+
+1. Push the project to GitHub (if it is not already there).
+2. In the repository on GitHub, open **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions** (not “Deploy from a branch”).
+4. Push to the **`main`** branch (or run the workflow manually via **Actions → Deploy to GitHub Pages → Run workflow**).  
+   The workflow file is [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml).
+
+After the first successful run, the live URL appears in the workflow run summary and under **Settings → Pages**.
+
+**How the build knows the path:** CI sets `BASE_PATH` to `/<repository-name>/`. [`vite.config.js`](vite.config.js) uses that as Vite’s `base` so script and CSS URLs resolve on GitHub Pages. Local `npm run build` leaves `base` as `/`.
+
+**If your default branch is `master`**, edit the workflow and change `branches: [main]` to `branches: [master]`.
+
+**If the site must live at the root of `username.github.io`** (a repository named `username.github.io`), use `base: '/'` and adjust or remove the `BASE_PATH` line in the workflow so the build is not prefixed with a subfolder.
+
+**Check a subpath build locally:**
+
+```bash
+BASE_PATH=/your-repo-name/ npm run build && npm run preview
+```
+
 ## How to play
 
 1. Choose a **match length** (1 / 2 / 4 / 8 minutes) on the overlay above the field.
