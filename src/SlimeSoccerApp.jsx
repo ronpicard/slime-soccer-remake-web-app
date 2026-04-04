@@ -34,11 +34,101 @@ const GAMEPLAY_PRESETS = [
   { id: 'ice', label: 'Ice hockey' },
 ]
 
-// Classic palette
-const SKY = '#0000ff'
-const GROUND = '#8a8a8a'
-const GROUND_DARK = '#6f6f6f'
-const STRIPE_BLUE = '#1b2fff'
+const THEME_PRESETS = [
+  { id: 'normal', label: 'Normal' },
+  { id: 'night', label: 'Night mode' },
+  { id: 'inverted', label: 'Inverted' },
+  { id: 'gold', label: 'Gold mode' },
+]
+
+/** Canvas draw colors (inverted theme reuses normal + CSS filter). */
+const DRAW_PALETTES = {
+  normal: {
+    sky: '#0000ff',
+    ground: '#8a8a8a',
+    groundDark: '#6f6f6f',
+    stripeBlue: '#1b2fff',
+    goalNetFill: 'rgba(255,255,255,0.06)',
+    goalNetStroke: 'rgba(255,255,255,0.85)',
+    post: '#ffffff',
+    lineWhite: '#ffffff',
+    hud: '#ffffff',
+    menuStroke: 'rgba(0,0,0,0.78)',
+    menuFill: '#ffffff',
+    goalBannerStroke: 'rgba(0,0,0,0.55)',
+    goalBannerFill: '#ffffff',
+    pauseOverlay: 'rgba(0,0,0,0.38)',
+    pauseText: '#ffffff',
+    ball: '#ffeb3b',
+    slimeLeft: '#00e8ff',
+    slimeRight: '#ff2a2a',
+    redTri: '#0b2a9b',
+    backGray: '#d0d0d0',
+    eyeWhite: '#ffffff',
+    pupil: '#0a0a0a',
+    smile: '#000000',
+  },
+  night: {
+    sky: '#0c1929',
+    ground: '#3d4f5f',
+    groundDark: '#2a3844',
+    stripeBlue: '#1a3d6b',
+    goalNetFill: 'rgba(180,200,255,0.04)',
+    goalNetStroke: 'rgba(200,220,255,0.45)',
+    post: '#e2e8f0',
+    lineWhite: '#cbd5e1',
+    hud: '#f1f5f9',
+    menuStroke: 'rgba(0,0,0,0.85)',
+    menuFill: '#f8fafc',
+    goalBannerStroke: 'rgba(0,0,0,0.65)',
+    goalBannerFill: '#ffffff',
+    pauseOverlay: 'rgba(0,0,0,0.55)',
+    pauseText: '#f8fafc',
+    ball: '#fde047',
+    slimeLeft: '#22d3ee',
+    slimeRight: '#f87171',
+    redTri: '#1e3a8a',
+    backGray: '#94a3b8',
+    eyeWhite: '#f8fafc',
+    pupil: '#0f172a',
+    smile: '#0f172a',
+  },
+  gold: {
+    sky: '#2d2418',
+    ground: '#7a6548',
+    groundDark: '#5c4a32',
+    stripeBlue: '#c9a227',
+    goalNetFill: 'rgba(255,220,150,0.08)',
+    goalNetStroke: 'rgba(255,215,120,0.7)',
+    post: '#fff8e7',
+    lineWhite: '#fff3cd',
+    hud: '#fffbeb',
+    menuStroke: 'rgba(40,30,10,0.85)',
+    menuFill: '#fffbeb',
+    goalBannerStroke: 'rgba(40,30,10,0.6)',
+    goalBannerFill: '#fffbeb',
+    pauseOverlay: 'rgba(30,24,16,0.5)',
+    pauseText: '#fef3c7',
+    ball: '#fbbf24',
+    slimeLeft: '#5eead4',
+    slimeRight: '#fb7185',
+    redTri: '#78350f',
+    backGray: '#d4c4a8',
+    eyeWhite: '#fffbeb',
+    pupil: '#422006',
+    smile: '#422006',
+  },
+}
+
+function getDrawPalette(themeId) {
+  if (themeId === 'inverted') return DRAW_PALETTES.normal
+  return DRAW_PALETTES[themeId] || DRAW_PALETTES.normal
+}
+
+function getCanvasThemeFilter(themeId) {
+  if (themeId === 'inverted') return 'invert(1)'
+  return 'none'
+}
 
 // Physics (tuned toward classic feel)
 const BALL_GRAVITY = 4140
@@ -54,9 +144,6 @@ const SLIME_JUMP_DY = GROUND_Y - SLIME_MIN_Y
 const SLIME_GRAVITY =
   (8 * SLIME_JUMP_DY) / (SLIME_JUMP_DURATION_S * SLIME_JUMP_DURATION_S)
 const SLIME_JUMP_V0 = -Math.sqrt(2 * SLIME_GRAVITY * SLIME_JUMP_DY)
-
-// Cosmetics
-const RED_TRI = '#0b2a9b' // deep navy chevron on red slime (reference)
 
 /** Fixed physics sub-steps per rAF frame (smoother than one variable dt). */
 const PHYS_STEP_S = 1 / 120
@@ -333,14 +420,14 @@ function aiThink(right, ball, keysRef) {
   }
 }
 
-function drawGoalNet(ctx, x, y, w, h) {
+function drawGoalNet(ctx, x, y, w, h, pal) {
   ctx.save()
   ctx.beginPath()
   ctx.rect(x, y, w, h)
   ctx.clip()
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'
+  ctx.fillStyle = pal.goalNetFill
   ctx.fillRect(x, y, w, h)
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+  ctx.strokeStyle = pal.goalNetStroke
   ctx.lineWidth = 1
   const step = 10
   for (let gx = x; gx <= x + w + 0.5; gx += step) {
@@ -358,16 +445,16 @@ function drawGoalNet(ctx, x, y, w, h) {
   ctx.restore()
 }
 
-function drawField(ctx) {
-  ctx.fillStyle = SKY
+function drawField(ctx, pal) {
+  ctx.fillStyle = pal.sky
   ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y)
 
   const gh = GOAL_BOTTOM - GOAL_TOP
-  drawGoalNet(ctx, 0, GOAL_TOP, GOAL_DEPTH, gh)
-  drawGoalNet(ctx, LOGICAL_W - GOAL_DEPTH, GOAL_TOP, GOAL_DEPTH, gh)
+  drawGoalNet(ctx, 0, GOAL_TOP, GOAL_DEPTH, gh, pal)
+  drawGoalNet(ctx, LOGICAL_W - GOAL_DEPTH, GOAL_TOP, GOAL_DEPTH, gh, pal)
 
   // White goal-mouth bars in front of the nets
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.post
   const postW = 6
   const postH = GROUND_Y - GOAL_TOP
   const leftPostX = GOAL_DEPTH + 4
@@ -376,13 +463,13 @@ function drawField(ctx) {
   ctx.fillRect(rightPostX, GOAL_TOP, postW, postH)
 
   // Ground before slimes so the flat slime base sits on the white line, not under grey
-  ctx.fillStyle = GROUND
+  ctx.fillStyle = pal.ground
   ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y)
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.lineWhite
   ctx.fillRect(0, GROUND_Y, LOGICAL_W, 3)
-  ctx.fillStyle = GROUND_DARK
+  ctx.fillStyle = pal.groundDark
   ctx.fillRect(0, GROUND_Y + 3, LOGICAL_W, 2)
-  ctx.fillStyle = STRIPE_BLUE
+  ctx.fillStyle = pal.stripeBlue
   ctx.fillRect(0, LOGICAL_H - 7, LOGICAL_W, 3)
 
   const lipH = 3
@@ -391,9 +478,9 @@ function drawField(ctx) {
   ctx.fillRect(LOGICAL_W - lipW, GROUND_Y - lipH, lipW, lipH)
 }
 
-function drawHud(ctx, state) {
+function drawHud(ctx, state, pal) {
   ctx.save()
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.hud
   ctx.font = '18px Arial, sans-serif'
   ctx.textBaseline = 'top'
   ctx.fillText(`${TEAM_LEFT} : ${state.scoreLeft}`, 16, 10)
@@ -402,14 +489,16 @@ function drawHud(ctx, state) {
   const w = ctx.measureText(rightText).width
   ctx.fillText(rightText, LOGICAL_W - 16 - w, 10)
 
-  ctx.font = '16px Arial, sans-serif'
-  const t = formatClock(state.timeLeft)
-  const tw = ctx.measureText(t).width
-  ctx.fillText(t, (LOGICAL_W - tw) / 2, 34)
+  if (state.running) {
+    ctx.font = '16px Arial, sans-serif'
+    const t = formatClock(state.timeLeft)
+    const tw = ctx.measureText(t).width
+    ctx.fillText(t, (LOGICAL_W - tw) / 2, 34)
+  }
   ctx.restore()
 }
 
-function drawGoalBanner(ctx, state, nowMs) {
+function drawGoalBanner(ctx, state, nowMs, pal) {
   if (!state.goalBannerText || state.goalFreezeUntilMs <= nowMs) return
   ctx.save()
   ctx.textAlign = 'center'
@@ -418,22 +507,22 @@ function drawGoalBanner(ctx, state, nowMs) {
   const msg = state.goalBannerText
   const x = LOGICAL_W / 2
   const y = GROUND_Y * 0.42
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)'
+  ctx.strokeStyle = pal.goalBannerStroke
   ctx.lineWidth = 4
   ctx.lineJoin = 'round'
   ctx.strokeText(msg, x, y)
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.goalBannerFill
   ctx.fillText(msg, x, y)
   ctx.restore()
 }
 
-function drawMenu(ctx) {
+function drawMenu(ctx, pal) {
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   const cx = LOGICAL_W / 2
   const outlineStroke = (lw) => {
-    ctx.strokeStyle = 'rgba(0,0,0,0.78)'
+    ctx.strokeStyle = pal.menuStroke
     ctx.lineWidth = lw
     ctx.lineJoin = 'round'
     ctx.miterLimit = 2
@@ -442,7 +531,7 @@ function drawMenu(ctx) {
   ctx.font = '24px Arial, sans-serif'
   outlineStroke(5)
   ctx.strokeText(TITLE, cx, 130)
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.menuFill
   ctx.fillText(TITLE, cx, 130)
 
   ctx.font = '18px Arial, sans-serif'
@@ -458,15 +547,15 @@ function drawMenu(ctx) {
 }
 
 /** Solid back-of-body triangle (classic slime mark). */
-function drawBackTriangle(ctx, facingRight, r) {
+function drawBackTriangle(ctx, facingRight, r, pal) {
   ctx.beginPath()
   if (facingRight) {
-    ctx.fillStyle = '#d0d0d0'
+    ctx.fillStyle = pal.backGray
     ctx.moveTo(-r * 0.93, -r * 0.06)
     ctx.lineTo(-r * 0.3, -r * 0.58)
     ctx.lineTo(-r * 0.3, -r * 0.1)
   } else {
-    ctx.fillStyle = RED_TRI
+    ctx.fillStyle = pal.redTri
     ctx.moveTo(r * 0.93, -r * 0.06)
     ctx.lineTo(r * 0.3, -r * 0.58)
     ctx.lineTo(r * 0.3, -r * 0.1)
@@ -475,22 +564,23 @@ function drawBackTriangle(ctx, facingRight, r) {
   ctx.fill()
 }
 
-function drawSlime(ctx, slime, ball, smiling, facesRight) {
-  const { x, y, color } = slime
+function drawSlime(ctx, slime, ball, smiling, facesRight, isLeft, pal) {
+  const { x, y } = slime
   const facingRight = facesRight // fixed per team, never from position on field
   const r = SLIME_R
+  const bodyColor = isLeft ? pal.slimeLeft : pal.slimeRight
 
   ctx.save()
   ctx.translate(x, y)
 
-  ctx.fillStyle = color
+  ctx.fillStyle = bodyColor
   // Body: upper semicircle (flat base at y=0 local)
   ctx.beginPath()
   ctx.arc(0, 0, r, Math.PI, 0, false)
   ctx.closePath()
   ctx.fill()
 
-  drawBackTriangle(ctx, facingRight, r)
+  drawBackTriangle(ctx, facingRight, r, pal)
 
   ctx.restore()
 
@@ -519,12 +609,12 @@ function drawSlime(ctx, slime, ball, smiling, facesRight) {
   py = (py / len) * Math.min(maxOff, 7)
 
   ctx.save()
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = pal.eyeWhite
   ctx.beginPath()
   ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2)
   ctx.fill()
 
-  ctx.fillStyle = '#0a0a0a'
+  ctx.fillStyle = pal.pupil
   ctx.beginPath()
   ctx.arc(eyeX + px, eyeY + py, pupilR, 0, Math.PI * 2)
   ctx.fill()
@@ -536,8 +626,8 @@ function drawSlime(ctx, slime, ball, smiling, facesRight) {
     const lip = 3
     const arcBulge = r * 0.26
     const innerX = r * 0.2
-    ctx.fillStyle = '#000000'
-    ctx.strokeStyle = '#000000'
+    ctx.fillStyle = pal.smile
+    ctx.strokeStyle = pal.smile
     ctx.lineWidth = 6
     ctx.lineJoin = 'miter'
     ctx.miterLimit = 1.6
@@ -590,8 +680,8 @@ function drawSlime(ctx, slime, ball, smiling, facesRight) {
   ctx.restore()
 }
 
-function drawBall(ctx, ball) {
-  ctx.fillStyle = '#ffeb3b'
+function drawBall(ctx, ball, pal) {
+  ctx.fillStyle = pal.ball
   ctx.beginPath()
   ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2)
   ctx.fill()
@@ -627,6 +717,33 @@ export default function SlimeSoccerApp() {
   const [matchPaused, setMatchPaused] = useState(false)
   const setMatchPausedRef = useRef(setMatchPaused)
   setMatchPausedRef.current = setMatchPaused
+
+  const [uiTheme, setUiTheme] = useState('normal')
+  const themeRef = useRef('normal')
+  themeRef.current = uiTheme
+
+  const [showMobileControls, setShowMobileControls] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px), (pointer: coarse)')
+    const apply = () => setShowMobileControls(mq.matches)
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [])
+
+  useEffect(() => {
+    if (!showMobileControls || mode !== '2p') return
+    clearAiOnlyKeys(keysRef)
+    modeRef.current = '1p'
+    setMode('1p')
+    setMatchLive(false)
+    setMatchPaused(false)
+    stateRef.current = createInitialState(
+      '1p',
+      durationSecRef.current,
+      gameplayVariantRef.current,
+    )
+  }, [showMobileControls, mode])
 
   const startMatch = useCallback(() => {
     const playMode = stateRef.current.mode
@@ -716,18 +833,45 @@ export default function SlimeSoccerApp() {
       const wrap = canvas.parentElement
       if (!wrap) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5)
-      const displayW = wrap.clientWidth
-      if (displayW <= 0) return
-      const aspect = LOGICAL_H / LOGICAL_W
-      canvas.width = Math.round(displayW * dpr)
-      canvas.height = Math.round(displayW * aspect * dpr)
-      canvas.style.width = `${displayW}px`
-      canvas.style.height = `${displayW * aspect}px`
+      const rect = wrap.getBoundingClientRect()
+      let aw = rect.width
+      let ah = rect.height
+      if (aw < 2 || ah < 2) {
+        aw = wrap.clientWidth
+        ah = wrap.clientHeight
+      }
+      if (aw <= 0 || ah <= 0) return
+      // Fit the whole 920×506 field in the wrap (correct aspect, no clipping). Scale is
+      // the smaller of “fill width” vs “fill height” so slimes and ground stay visible.
+      const ar = LOGICAL_W / LOGICAL_H
+      let dw = aw
+      let dh = dw / ar
+      if (dh > ah) {
+        dh = ah
+        dw = dh * ar
+      }
+      canvas.width = Math.round(dw * dpr)
+      canvas.height = Math.round(dh * dpr)
+      canvas.style.width = `${dw}px`
+      canvas.style.height = `${dh}px`
     }
 
-    syncCanvasPixels()
-    const ro = new ResizeObserver(() => syncCanvasPixels())
-    ro.observe(canvas.parentElement)
+    const scheduleSync = () => requestAnimationFrame(() => syncCanvasPixels())
+
+    scheduleSync()
+    const ro = new ResizeObserver(() => scheduleSync())
+    const wrap = canvas.parentElement
+    if (wrap) {
+      ro.observe(wrap)
+      const viewport = wrap.parentElement
+      if (viewport) ro.observe(viewport)
+    }
+    window.addEventListener('resize', scheduleSync)
+    const vv = window.visualViewport
+    if (vv) {
+      vv.addEventListener('resize', scheduleSync)
+      vv.addEventListener('scroll', scheduleSync)
+    }
 
     const frame = (t) => {
       const last = lastRef.current || t
@@ -829,23 +973,28 @@ export default function SlimeSoccerApp() {
         }
       }
 
+      const pal = getDrawPalette(themeRef.current)
+      const themeFilter = getCanvasThemeFilter(themeRef.current)
+
       ctx.save()
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      const scale = canvas.width / LOGICAL_W
-      ctx.scale(scale, scale)
-      drawField(ctx)
+      const sx = canvas.width / LOGICAL_W
+      const sy = canvas.height / LOGICAL_H
+      ctx.scale(sx, sy)
+      ctx.filter = themeFilter
+      drawField(ctx, pal)
       const leadL = state.scoreLeft - state.scoreRight
       const leadR = state.scoreRight - state.scoreLeft
-      drawSlime(ctx, state.left, state.ball, leadL >= 3, true)
-      drawSlime(ctx, state.right, state.ball, leadR >= 3, false)
-      drawBall(ctx, state.ball)
-      drawHud(ctx, state)
-      drawGoalBanner(ctx, state, now)
+      drawSlime(ctx, state.left, state.ball, leadL >= 3, true, true, pal)
+      drawSlime(ctx, state.right, state.ball, leadR >= 3, false, false, pal)
+      drawBall(ctx, state.ball, pal)
+      drawHud(ctx, state, pal)
+      drawGoalBanner(ctx, state, now, pal)
       if (state.running && state.paused) {
         ctx.save()
-        ctx.fillStyle = 'rgba(0,0,0,0.38)'
+        ctx.fillStyle = pal.pauseOverlay
         ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y)
-        ctx.fillStyle = '#ffffff'
+        ctx.fillStyle = pal.pauseText
         ctx.font = 'bold 34px Arial, sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
@@ -853,7 +1002,7 @@ export default function SlimeSoccerApp() {
         ctx.restore()
       }
       if (!state.running) {
-        drawMenu(ctx)
+        drawMenu(ctx, pal)
       }
       ctx.restore()
 
@@ -870,87 +1019,169 @@ export default function SlimeSoccerApp() {
     rafRef.current = requestAnimationFrame(frame)
     return () => {
       ro.disconnect()
+      window.removeEventListener('resize', scheduleSync)
+      if (vv) {
+        vv.removeEventListener('resize', scheduleSync)
+        vv.removeEventListener('scroll', scheduleSync)
+      }
       cancelAnimationFrame(rafRef.current)
       physicsAccRef.current = 0
     }
   }, [])
 
+  const touchLeft = (key, down) => (e) => {
+    e.preventDefault()
+    if (key === 'left') keysRef.current.lLeft = down
+    if (key === 'right') keysRef.current.lRight = down
+    if (key === 'jump') keysRef.current.lJump = down
+  }
+
   return (
-    <div className="slime-page">
+    <div className="slime-page" data-ui-theme={uiTheme}>
       <div className="slime-column">
-        <div className="slime-canvas-wrap">
-          <canvas
-            ref={canvasRef}
-            className="slime-canvas"
-            role="button"
-            tabIndex={0}
-            aria-label="Playing field — click to start when the menu is open"
-            onClick={() => {
-              if (!stateRef.current.running) startMatch()
-            }}
-            onKeyDown={(e) => {
-              if (
-                (e.key === 'Enter' || e.key === ' ') &&
-                !stateRef.current.running
-              ) {
-                e.preventDefault()
-                startMatch()
+        <div className="slime-viewport">
+          <div className="slime-canvas-wrap">
+            <canvas
+              ref={canvasRef}
+              className="slime-canvas"
+              role="button"
+              tabIndex={0}
+              aria-label="Playing field — click to start when the menu is open"
+              onClick={() => {
+                if (!stateRef.current.running) startMatch()
+              }}
+              onKeyDown={(e) => {
+                if (
+                  (e.key === 'Enter' || e.key === ' ') &&
+                  !stateRef.current.running
+                ) {
+                  e.preventDefault()
+                  startMatch()
+                }
+              }}
+            />
+            <div
+              className={
+                matchLive
+                  ? 'slime-canvas-overlays slime-canvas-overlays--hidden'
+                  : 'slime-canvas-overlays'
               }
-            }}
-          />
-          <div className="slime-topbar" role="group" aria-label="Match length">
-            {MATCH_LENGTH_PRESETS.map((p) => (
-              <button
-                key={p.sec}
-                type="button"
-                disabled={matchLive}
-                className={durationSec === p.sec ? 'active' : ''}
-                onClick={() => {
-                  setDurationSec(p.sec)
-                  if (!stateRef.current.running) {
-                    const playMode = stateRef.current.mode
-                    stateRef.current = createInitialState(
-                      playMode,
-                      p.sec,
-                      stateRef.current.gameplayVariant,
-                    )
-                  }
-                }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <div
-            className="slime-gameplay-bar"
-            role="group"
-            aria-label="Gameplay mode"
-          >
-            {GAMEPLAY_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                disabled={matchLive}
-                className={gameplayVariant === p.id ? 'active' : ''}
-                onClick={() => {
-                  gameplayVariantRef.current = p.id
-                  setGameplayVariant(p.id)
-                  if (!stateRef.current.running) {
-                    const playMode = stateRef.current.mode
-                    stateRef.current = createInitialState(
-                      playMode,
-                      durationSecRef.current,
-                      p.id,
-                    )
-                  }
-                }}
-              >
-                {p.label}
-              </button>
-            ))}
+              aria-hidden={matchLive}
+            >
+              <div className="slime-overlay-stack">
+                <div className="slime-topbar" role="group" aria-label="Match length">
+                  {MATCH_LENGTH_PRESETS.map((p) => (
+                    <button
+                      key={p.sec}
+                      type="button"
+                      disabled={matchLive}
+                      className={durationSec === p.sec ? 'active' : ''}
+                      onClick={() => {
+                        setDurationSec(p.sec)
+                        if (!stateRef.current.running) {
+                          const playMode = stateRef.current.mode
+                          stateRef.current = createInitialState(
+                            playMode,
+                            p.sec,
+                            stateRef.current.gameplayVariant,
+                          )
+                        }
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="slime-gameplay-bar"
+                  role="group"
+                  aria-label="Gameplay mode"
+                >
+                  {GAMEPLAY_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={matchLive}
+                      className={gameplayVariant === p.id ? 'active' : ''}
+                      onClick={() => {
+                        gameplayVariantRef.current = p.id
+                        setGameplayVariant(p.id)
+                        if (!stateRef.current.running) {
+                          const playMode = stateRef.current.mode
+                          stateRef.current = createInitialState(
+                            playMode,
+                            durationSecRef.current,
+                            p.id,
+                          )
+                        }
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="slime-theme-bar"
+                  role="group"
+                  aria-label="Color theme"
+                >
+                  {THEME_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={uiTheme === p.id ? 'active' : ''}
+                      onClick={() => setUiTheme(p.id)}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div className="slime-mode">
+          {showMobileControls && (
+            <div
+              className="slime-mode-dpad"
+              role="group"
+              aria-label="Left slime: move and jump"
+            >
+              <button
+                type="button"
+                className="slime-dpad-btn"
+                aria-label="Move left"
+                onPointerDown={touchLeft('left', true)}
+                onPointerUp={touchLeft('left', false)}
+                onPointerLeave={touchLeft('left', false)}
+                onPointerCancel={touchLeft('left', false)}
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                className="slime-dpad-btn"
+                aria-label="Jump"
+                onPointerDown={touchLeft('jump', true)}
+                onPointerUp={touchLeft('jump', false)}
+                onPointerLeave={touchLeft('jump', false)}
+                onPointerCancel={touchLeft('jump', false)}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                className="slime-dpad-btn"
+                aria-label="Move right"
+                onPointerDown={touchLeft('right', true)}
+                onPointerUp={touchLeft('right', false)}
+                onPointerLeave={touchLeft('right', false)}
+                onPointerCancel={touchLeft('right', false)}
+              >
+                ▶
+              </button>
+            </div>
+          )}
           <button
             type="button"
             className={mode === '1p' ? 'active' : ''}
@@ -971,8 +1202,10 @@ export default function SlimeSoccerApp() {
           </button>
           <button
             type="button"
+            disabled={showMobileControls}
             className={mode === '2p' ? 'active' : ''}
             onClick={() => {
+              if (showMobileControls) return
               clearAiOnlyKeys(keysRef)
               modeRef.current = '2p'
               setMode('2p')
@@ -1011,6 +1244,9 @@ export default function SlimeSoccerApp() {
           >
             New game
           </button>
+          <span className="slime-input-mode-hint" aria-live="polite">
+            {showMobileControls ? 'Mobile Mode' : 'Desktop Mode'}
+          </span>
         </div>
         <footer className="slime-footer">
           <p className="slime-credits-line">
@@ -1037,22 +1273,23 @@ export default function SlimeSoccerApp() {
             <strong>Instructions & controls</strong>
           </p>
           <p className="slime-instructions">
-            Under the timer, pick <strong>Classic</strong>, <strong>Moon gravity</strong>,{' '}
-            <strong>Fast mode</strong>, or <strong>Ice hockey</strong> (slippery movement). Choose a
-            match length and <strong>1P</strong> or <strong>2P</strong>, then use{' '}
-            <strong>Start game</strong> or click the play field (or focus the field and press{' '}
-            <strong>Enter</strong> / <strong>Space</strong>). <strong>Pause game</strong> freezes play and
-            the clock; it becomes <strong>Resume game</strong> until you unpause. While a match is
-            running, the time and mode presets are locked. <strong>New game</strong> returns to this menu (only
-            enabled after a match has started). Start is only enabled on the menu; Pause and New game
-            are only enabled during a match.
+            The play area scales as large as it can while keeping the full field visible (920:506). On very
+            wide windows you may see black bars on the sides. The match clock appears only after you start a
+            game and hides again on the menu. Pick <strong>Classic</strong>,{' '}
+            <strong>Moon gravity</strong>, <strong>Fast mode</strong>, or <strong>Ice hockey</strong>. Below
+            that, choose a color theme: <strong>Normal</strong>, <strong>Night mode</strong>,{' '}
+            <strong>Inverted</strong>, or <strong>Gold mode</strong>. Then pick match length and{' '}
+            <strong>1P</strong> or <strong>2P</strong> (2P is desktop only), and <strong>Start game</strong> or
+            tap the field (<strong>Enter</strong> / <strong>Space</strong> when focused). On phones and
+            tablets, <strong>◀ ↑ ▶</strong> next to <strong>1P</strong> move and jump the left slime. While a
+            match is live, time and gameplay presets are locked;{' '}
+            <strong>New game</strong> returns to the menu after a match has started.
           </p>
           <p className="slime-instructions">
-            <strong>Left slime (cyan):</strong> move with <strong>A</strong> / <strong>D</strong> or
-            arrow keys <strong>←</strong> <strong>→</strong>; jump with <strong>W</strong> or{' '}
-            <strong>↑</strong>. <strong>Right slime (red, 2P only):</strong> move with{' '}
-            <strong>J</strong> / <strong>L</strong>; jump with <strong>I</strong>. In{' '}
-            <strong>1P</strong>, the computer controls the right slime.
+            <strong>Left slime (cyan):</strong> <strong>A</strong> / <strong>D</strong> or arrows{' '}
+            <strong>←</strong> <strong>→</strong>; jump <strong>W</strong> or <strong>↑</strong>.{' '}
+            <strong>Right slime (2P):</strong> <strong>J</strong> / <strong>L</strong>, jump{' '}
+            <strong>I</strong>. In <strong>1P</strong>, the AI controls the right slime.
           </p>
         </footer>
       </div>

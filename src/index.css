@@ -5,17 +5,23 @@
 }
 
 html {
+  width: 100%;
   background: #000000;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  min-height: 100dvh;
   min-height: 100svh;
   font-family: system-ui, sans-serif;
   background: #000000;
 }
 
 #root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
   min-height: 100svh;
   background: #000000;
 }

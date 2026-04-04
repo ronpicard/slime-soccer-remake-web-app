@@ -1,86 +1,167 @@
 .slime-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  min-height: 100dvh;
   min-height: 100svh;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  padding: 1.25rem 0.75rem 2rem;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+    env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
   background: #000000;
+  --chrome-bg: rgba(0, 0, 0, 0.42);
+  --chrome-bg-active: rgba(0, 0, 0, 0.62);
+  --chrome-text: rgba(255, 255, 255, 0.92);
+  --mode-bg: rgba(255, 255, 255, 0.9);
+  --mode-text: #0f172a;
+  --mode-active-bg: #111827;
+  --mode-active-text: #fff;
+  --footer-text: rgba(255, 255, 255, 0.88);
+}
+
+.slime-page[data-ui-theme='night'] {
+  background: #020617;
+  --chrome-bg: rgba(15, 23, 42, 0.72);
+  --chrome-bg-active: rgba(30, 41, 59, 0.88);
+  --chrome-text: #e2e8f0;
+  --mode-bg: rgba(30, 41, 59, 0.95);
+  --mode-text: #f1f5f9;
+  --mode-active-bg: #0ea5e9;
+  --mode-active-text: #020617;
+  --footer-text: rgba(226, 232, 240, 0.9);
+}
+
+.slime-page[data-ui-theme='inverted'] {
+  background: #f8fafc;
+  --chrome-bg: rgba(255, 255, 255, 0.75);
+  --chrome-bg-active: rgba(226, 232, 240, 0.95);
+  --chrome-text: #0f172a;
+  --mode-bg: rgba(15, 23, 42, 0.08);
+  --mode-text: #0f172a;
+  --mode-active-bg: #1e293b;
+  --mode-active-text: #f8fafc;
+  --footer-text: rgba(15, 23, 42, 0.88);
+}
+
+.slime-page[data-ui-theme='gold'] {
+  background: #1c1410;
+  --chrome-bg: rgba(60, 48, 32, 0.75);
+  --chrome-bg-active: rgba(90, 74, 48, 0.9);
+  --chrome-text: #fffbeb;
+  --mode-bg: rgba(254, 243, 199, 0.12);
+  --mode-text: #fffbeb;
+  --mode-active-bg: #d97706;
+  --mode-active-text: #1c1410;
+  --footer-text: rgba(255, 251, 235, 0.88);
 }
 
 .slime-column {
-  width: min(1100px, 100%);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.slime-viewport {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+  width: 100%;
 }
 
 .slime-canvas-wrap {
+  flex-shrink: 0;
   width: 100%;
+  max-width: 100%;
+  /* Prefer a tall enough strip so the field isn’t squashed (flex siblings + footer). */
+  min-height: min(88dvh, max(14rem, calc(100vw * 506 / 920)));
   background: #000000;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.slime-topbar {
+.slime-canvas-overlays {
   position: absolute;
-  top: 72px;
-  left: 0;
-  right: 0;
-  z-index: 2;
+  inset: 0;
   display: flex;
   justify-content: center;
-  gap: 0.25rem;
-  padding: 0 1rem;
+  align-items: flex-start;
+  padding: 0.35rem 0.4rem 0;
+  pointer-events: none;
+}
+
+.slime-canvas-overlays--hidden {
+  display: none;
+}
+
+.slime-overlay-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
   pointer-events: auto;
 }
 
-.slime-topbar button {
-  min-width: 140px;
-  padding: 0.8rem 1rem;
-  border: none;
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.slime-topbar button.active {
-  background: rgba(0, 0, 0, 0.55);
-  box-shadow: 0 0 0 3px #ffeb3b;
-}
-
-.slime-topbar button:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-  filter: grayscale(0.9);
-  box-shadow: none;
-}
-
-.slime-gameplay-bar {
-  position: absolute;
-  top: 124px;
-  left: 0;
-  right: 0;
-  z-index: 2;
+.slime-topbar,
+.slime-gameplay-bar,
+.slime-theme-bar {
+  position: static;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.25rem;
-  padding: 0 0.75rem;
-  pointer-events: auto;
+  padding: 0 0.35rem;
+  z-index: 2;
+}
+
+.slime-topbar button,
+.slime-gameplay-bar button,
+.slime-theme-bar button {
+  border: none;
+  background: var(--chrome-bg);
+  color: var(--chrome-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slime-topbar button {
+  min-width: min(140px, 28vw);
+  padding: 0.55rem 0.65rem;
+  font-size: clamp(0.78rem, 2.8vw, 1rem);
 }
 
 .slime-gameplay-bar button {
-  min-width: 118px;
-  padding: 0.55rem 0.65rem;
-  border: none;
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.88rem;
-  cursor: pointer;
+  min-width: min(118px, 30vw);
+  padding: 0.45rem 0.5rem;
+  font-size: clamp(0.72rem, 2.6vw, 0.88rem);
 }
 
-.slime-gameplay-bar button.active {
-  background: rgba(0, 0, 0, 0.55);
+.slime-theme-bar button {
+  min-width: min(100px, 24vw);
+  padding: 0.4rem 0.45rem;
+  font-size: clamp(0.7rem, 2.5vw, 0.82rem);
+}
+
+.slime-topbar button.active,
+.slime-gameplay-bar button.active,
+.slime-theme-bar button.active {
+  background: var(--chrome-bg-active);
   box-shadow: 0 0 0 3px #ffeb3b;
 }
 
+.slime-page[data-ui-theme='inverted'] .slime-topbar button.active,
+.slime-page[data-ui-theme='inverted'] .slime-gameplay-bar button.active,
+.slime-page[data-ui-theme='inverted'] .slime-theme-bar button.active {
+  box-shadow: 0 0 0 3px #0ea5e9;
+}
+
+.slime-topbar button:disabled,
 .slime-gameplay-bar button:disabled {
   opacity: 0.42;
   cursor: not-allowed;
@@ -90,11 +171,13 @@
 
 .slime-canvas {
   display: block;
-  width: 100%;
+  width: auto;
   height: auto;
-  aspect-ratio: 920 / 506;
+  flex-shrink: 0;
   cursor: pointer;
   vertical-align: top;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .slime-canvas:focus {
@@ -102,8 +185,55 @@
   outline-offset: 2px;
 }
 
+.slime-mode-dpad {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  margin-right: 0.15rem;
+}
+
+.slime-dpad-btn {
+  min-width: 2.6rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: var(--chrome-bg-active);
+  color: var(--chrome-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.slime-dpad-btn:active {
+  transform: scale(0.96);
+}
+
+.slime-page[data-ui-theme='inverted'] .slime-dpad-btn {
+  border-color: rgba(15, 23, 42, 0.2);
+}
+
+.slime-input-mode-hint {
+  flex: 0 0 auto;
+  margin-left: 0.35rem;
+  white-space: nowrap;
+  font-size: clamp(0.72rem, 2.4vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--footer-text);
+  opacity: 0.9;
+}
+
 .slime-mode {
-  margin-top: 0.75rem;
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+  padding: 0 0.5rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -111,53 +241,78 @@
   gap: 0.5rem;
 }
 
-.slime-mode button {
-  padding: 0.35rem 0.6rem;
+.slime-mode > button {
+  padding: 0.4rem 0.65rem;
   border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: var(--mode-bg);
+  color: var(--mode-text);
   cursor: pointer;
   font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.slime-mode button.active {
-  background: #111827;
-  border-color: #111827;
-  color: #fff;
+.slime-mode > button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  box-shadow: none;
+}
+
+.slime-mode > button.active {
+  background: var(--mode-active-bg);
+  border-color: var(--mode-active-bg);
+  color: var(--mode-active-text);
   box-shadow: 0 0 0 3px #ffeb3b;
 }
 
+.slime-page[data-ui-theme='inverted'] .slime-mode > button.active {
+  box-shadow: 0 0 0 3px #0ea5e9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slime-mode > button:hover:not(:disabled) {
+    background: #3b82f6;
+    border-color: #2563eb;
+    color: #0a0a0a;
+  }
+
+  .slime-restart:hover:not(:disabled) {
+    background: #3b82f6;
+    border-color: #2563eb;
+    color: #0a0a0a;
+  }
+}
+
 .slime-restart {
-  padding: 0.35rem 0.85rem;
+  padding: 0.4rem 0.85rem;
   border-radius: 6px;
   border: 2px solid #1d4ed8;
   background: #2563eb;
   color: #0a0a0a;
   cursor: pointer;
   font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.slime-restart:hover:not(:disabled) {
-  background: #3b82f6;
-  border-color: #2563eb;
-  color: #0a0a0a;
+  font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .slime-restart:disabled {
-  opacity: 0.42;
   cursor: not-allowed;
-  filter: grayscale(0.85);
   border-color: #64748b;
   background: #475569;
-  color: rgba(10, 10, 10, 0.55);
+  color: #e2e8f0;
 }
 
 .slime-footer {
+  flex-shrink: 0;
   width: 100%;
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.88);
+  max-width: none;
+  margin: 0.75rem 0 0;
+  padding: 0 clamp(0.75rem, 3vw, 2rem) 1.25rem;
+  font-size: clamp(0.82rem, 2.2vw, 0.9rem);
+  color: var(--footer-text);
 }
 
 .slime-footer p {
@@ -204,4 +359,10 @@
 
 .slime-instructions + .slime-instructions {
   margin-top: 0.45rem;
+}
+
+@media (min-width: 769px) and (pointer: fine) {
+  .slime-column {
+    max-width: 100%;
+  }
 }
