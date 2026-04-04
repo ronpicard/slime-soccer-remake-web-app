@@ -13,8 +13,11 @@ Open the URL Vite prints (usually `http://localhost:5173`). Other scripts:
 
 - `npm run build` — production build to `dist/`
 - `npm run preview` — serve the production build locally
+- **`npm run deploy`** — build, verify `dist/`, then push **`dist/`** only to branch **`gh-pages`** (needs **`git`**, remote **`origin`** with push access)
 
-Production builds use a **relative** asset base (`./assets/...` in [`vite.config.js`](vite.config.js)) so `dist/` is easy to host under any subpath. The **`gh-pages`** branch and GitHub Pages deploy workflow have been removed from this repo.
+For **GitHub Pages**: **Settings → Pages** → deploy from branch **`gh-pages`** / **`/ (root)`** (not **`main`**).
+
+Production builds use a **relative** asset base (`./assets/...` in [`vite.config.js`](vite.config.js)) for subpaths like `https://ronpicard.github.io/slime-soccer-remake-web-app/`.
 
 ## How to play
 

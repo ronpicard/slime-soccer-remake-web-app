@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:dist": "node -e \"const fs=require('fs');const h=fs.readFileSync('dist/index.html','utf8');if(h.includes('main.jsx')){console.error('dist/index.html still references main.jsx');process.exit(1);}if(!h.includes('./assets/')){console.error('dist/index.html missing ./assets/');process.exit(1);}\"",
+    "deploy": "npm run build && npm run verify:dist && node scripts/deploy-gh-pages.cjs"
   },
   "dependencies": {
     "react": "^19.2.0",
