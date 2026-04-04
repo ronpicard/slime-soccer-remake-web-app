@@ -27,17 +27,13 @@ This repo includes a workflow that builds with the correct asset path for a **pr
 
 After the first successful run, the live URL appears in the workflow run summary and under **Settings → Pages**.
 
-**How the build knows the path:** CI sets `BASE_PATH` to `/<repository-name>/`. [`vite.config.js`](vite.config.js) uses that as Vite’s `base` so script and CSS URLs resolve on GitHub Pages. Local `npm run build` leaves `base` as `/`.
+**Why the page was blank (fixed):** Production builds use a **relative asset base** (`./assets/...` in [`vite.config.js`](vite.config.js)) so scripts and CSS load correctly under `https://<user>.github.io/<repo>/`. A fixed `/<repo>/` base breaks as soon as the GitHub repository name does not match that string exactly. [`public/.nojekyll`](public/.nojekyll) is copied into `dist/` so GitHub does not run Jekyll on the upload (harmless for Actions deploys, useful if you ever switch sources).
 
 **If your default branch is `master`**, edit the workflow and change `branches: [main]` to `branches: [master]`.
 
-**If the site must live at the root of `username.github.io`** (a repository named `username.github.io`), use `base: '/'` and adjust or remove the `BASE_PATH` line in the workflow so the build is not prefixed with a subfolder.
+**Test the production build locally:** `npm run build && npm run preview` (same relative URLs as on Pages).
 
-**Check a subpath build locally:**
-
-```bash
-BASE_PATH=/your-repo-name/ npm run build && npm run preview
-```
+**Troubleshooting:** Open the site with a **trailing slash** (`…/repo/`) if the first load looks wrong. In DevTools → Network, confirm `index-*.js` and `index-*.css` return **200** (not 404 at `/assets/...` on the wrong host path).
 
 ## How to play
 

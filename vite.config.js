@@ -1,11 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// GitHub project pages live at https://<user>.github.io/<repo>/ — set BASE_PATH in CI.
-// Local dev and `npm run preview` after plain `npm run build` use '/'.
-const base = process.env.BASE_PATH?.trim() || '/'
-
-export default defineConfig({
+// Dev server uses `/`. Production builds use relative URLs (`./assets/...`) so the same
+// `dist/` works on GitHub project pages (`/repo/`), user sites, and `vite preview` without
+// hard-coding the repository name (which caused blank pages when BASE_PATH was wrong).
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: base.endsWith('/') ? base : `${base}/`,
-})
+  base: command === 'serve' ? '/' : './',
+}))
