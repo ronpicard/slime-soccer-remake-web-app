@@ -1,59 +1,67 @@
 # Slime Soccer (web remake)
 
-A browser remake of the classic two-slime soccer game: canvas physics, keyboard controls, and optional AI for the right slime. Built with **React** and **Vite**.
+A browser remake of Quin Pendragon's classic two-slime soccer game. Play the computer, a friend on the same screen, or an eight-team cup. It works with a keyboard or a touch screen.
 
-## Quick start
-
-```bash
-npm install
-npm run dev
-```
-
-Open the URL Vite prints (usually `http://localhost:5173`). Other scripts:
-
-- `npm run build` — production build to `dist/`
-- `npm run preview` — serve the production build locally
-- **`npm run deploy`** — build, verify `dist/`, then push **`dist/`** only to branch **`gh-pages`** (needs **`git`**, remote **`origin`** with push access)
-
-For **GitHub Pages**: **Settings → Pages** → deploy from branch **`gh-pages`** / **`/ (root)`** (not **`main`**).
-
-Production builds use a **relative** asset base (`./assets/...` in [`vite.config.js`](vite.config.js)) for subpaths like `https://ronpicard.github.io/slime-soccer-remake-web-app/`.
+**[Play it](https://ronpicard.github.io/slime-soccer-remake-web-app/)**
 
 ## How to play
 
-1. Choose a **match length** (1 / 2 / 4 / 8 minutes) on the overlay above the field.
-2. Pick a **gameplay mode** on the row under the timer (see below).
-3. Select **1P** (vs computer) or **2P** (local two-player).
-4. Press **Start game**, or click the field (or focus it and press **Enter** / **Space**).
+Knock the ball into the other goal. The whole ball has to cross the line, under the bar.
 
-While a match is running, duration and gameplay presets are locked. **Pause game** stops play and the clock; **New game** returns to the menu (after a match has started).
+| Slime | Move | Jump |
+|-------|------|------|
+| 1 player | `A` `D` or `←` `→` | `W`, `↑` or `Space` |
+| Left of 2 players | `A` `D` | `W` |
+| Right of 2 players | `←` `→` or `J` `L` | `↑` or `I` |
 
-## Gameplay modes
+`P` or `Esc` pauses. Phones and tablets get on-screen buttons, and two people can share one screen.
 
-| Mode | Effect |
-|------|--------|
-| **Classic** | Original-style gravity, movement, and ball feel. |
-| **Moon gravity** | Low gravity on slimes and ball—floaty jumps and slower falls; softer serves and less damping so the ball travels farther in the air. |
-| **Fast mode** | Higher gravity and speeds, stronger serves, snappier ball on the ground, and faster slime movement. |
-| **Ice hockey** | Slimes accelerate and coast with drag instead of snapping to max speed (harder to stop on a dime). The ball slides more on the ground and bounces livelier off walls. |
+### Game types
 
-## Controls
+- **1 player:** play the computer at Easy, Medium, Hard or Pro.
+- **2 players:** share a keyboard or a touch screen.
+- **Slime Cup:** three knockout rounds. Rivals start one level below the one you pick and finish one above it. Draws go to a golden goal. The cup is saved in the browser.
 
-| Player | Move left | Move right | Jump |
-|--------|-----------|------------|------|
-| Left slime (cyan) | `A` or `←` | `D` or `→` | `W` or `↑` |
-| Right slime (red, 2P only) | `J` | `L` | `I` |
+### Styles
 
-In **1P**, the right slime is controlled by the computer.
+| Style | Effect |
+|-------|--------|
+| **Classic** | The original feel. |
+| **Moon gravity** | Low gravity, long jumps and a floaty ball. |
+| **Fast mode** | Quicker slimes, a quicker ball and stronger gravity. |
+| **Ice hockey** | Slimes skid, and the ball keeps sliding and rebounds harder. |
 
-## Project layout
+**No goal camping** gives away a goal if you stand in your own goal for three seconds. You can turn it off in the menu.
 
-- `src/SlimeSoccerApp.jsx` — game state, physics loop, input, and UI chrome
-- `src/SlimeSoccerApp.css` — layout and styling for the page, overlays, and footer
-- `src/main.jsx` / `index.html` — app entry
+## Development
 
-Physics tuning for each mode lives in `getGameplayPhysics()` in `SlimeSoccerApp.jsx`.
+Needs Node 22 or later.
+
+```bash
+npm ci
+npm run dev
+```
+
+- `npm test` runs the physics, scoring, computer player, cup and menu tests.
+- `npm run check` runs lint, types, tests, the build and a check of `dist/`.
+- `npm run deploy` runs `check`, then pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves. It needs push access.
+
+Production builds use relative asset paths, so `dist/` works under any folder.
+
+### Project layout
+
+- `src/game/physics.ts`: slime and ball movement, collisions and goals
+- `src/game/match.ts`: kick-offs, clock, score, golden goals and goal camping
+- `src/game/ai.ts`: the computer player and its levels
+- `src/game/cup.ts`: the draw, results and rounds
+- `src/game/session.ts`: runs a match on a canvas with controls and sound
+- `src/game/render.ts`, `effects.ts`, `themes.ts`: drawing and looks
+- `src/ui/`: the menu, match screen, touch controls and cup bracket
+
+The simulation runs in fixed steps of 1/120 second and never reads the clock or the page. That keeps it the same on every screen, makes it testable, and lets the computer player look ahead using the real physics.
 
 ## Credits
 
-Slime Soccer belongs to the Flash-era “slime sports” lineage (alongside games like Slime Volleyball). This project is an independent remake for modern browsers; see the in-app footer for fuller credits and history.
+Slime Soccer was created by Quin Pendragon. This is an independent remake.
+
+The code is under the [MIT licence](LICENSE). The Lilita One typeface is under the [SIL Open Font License](public/licenses/lilita-one-OFL.txt).
